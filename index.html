@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MotoVault — Everything Your Bike Needs</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<a href="#mainContent" class="skip-link">Skip to content</a>
+
+<!-- ============ AMBIENT BACKGROUND ============ -->
+<div id="particleField" style="position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;"></div>
+<div style="position:fixed; inset:0; z-index:0; pointer-events:none; background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(255,106,0,0.10), transparent 60%);"></div>
+
+<!-- ============ FLOATING NAV ============ -->
+<nav style="position:fixed; top:16px; left:0; right:0; z-index:100; display:flex; justify-content:center; padding:0 16px;">
+  <div class="glass" style="border-radius:100px; padding:8px 10px; display:flex; align-items:center; gap:6px; max-width:1180px; width:100%; justify-content:space-between;">
+    <div style="display:flex; align-items:center; gap:20px; flex:1; min-width:0;">
+      <button onclick="go('home')" aria-label="MotoVault home" style="display:flex; align-items:center; gap:8px; cursor:pointer; flex-shrink:0; padding-left:8px; background:none; border:none;">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" stroke="#FF6A00" stroke-width="1.6"/><path d="M6 15.5 L9.5 9 L13 9 L11.5 12 L15.5 12 L18 15.5" stroke="#FF6A00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8" cy="15.5" r="1.6" fill="#FF6A00"/><circle cx="16" cy="15.5" r="1.6" fill="#FF6A00"/></svg>
+        <span class="display" style="font-weight:700; font-size:16px; letter-spacing:-.02em;">Moto<span style="color:var(--accent)">Vault</span></span>
+      </button>
+      <div class="hide-mobile scrollx" style="display:flex; gap:22px; padding:0 4px;" role="navigation" aria-label="Primary">
+        <button class="nav-link active" data-nav="home" aria-current="page" onclick="go('home')">Home</button>
+        <button class="nav-link" data-nav="explore" onclick="go('explore')">Explore Bikes</button>
+        <button class="nav-link" data-nav="compare" onclick="go('compare')">Compare</button>
+        <button class="nav-link" data-nav="trip" onclick="go('trip')">Trip Planner</button>
+        <button class="nav-link" data-nav="garage" onclick="go('garage')">My Garage</button>
+        <button class="nav-link" data-nav="community" onclick="go('community')">Community</button>
+        <button class="nav-link" data-nav="about" onclick="go('about')">About</button>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:10px; flex-shrink:0;">
+      <button id="navLoginBtn" class="btn-ghost hide-mobile" style="padding:9px 20px; font-size:13px;" onclick="go('login')">Login</button>
+      <button id="navAvatar" onclick="go('profile')" aria-label="Open profile" style="display:none; width:38px; height:38px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#FF8A3D); align-items:center; justify-content:center; font-weight:700; color:#0B0B0B; border:none;">RS</button>
+      <button class="hide-mobile" aria-label="Open Smart Bike telemetry" style="background:none; border:none; color:var(--text); width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;" onclick="go('smart')" title="Smart Bike">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+      </button>
+      <button class="mobile-menu-btn" onclick="toggleMobileMenu()" id="mobileMenuBtn" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" style="background:none; border:none; color:var(--text); width:38px; height:38px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+<div id="mobileMenuOverlay" onclick="toggleMobileMenu()" style="display:none; position:fixed; inset:0; z-index:98; background:rgba(0,0,0,0.5); backdrop-filter:blur(2px);"></div>
+<div id="mobileMenu" class="glass" role="navigation" aria-label="Mobile" style="display:none; position:fixed; top:74px; left:16px; right:16px; z-index:99; border-radius:20px; padding:10px; flex-direction:column;">
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('home')">Home</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('explore')">Explore Bikes</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('compare')">Compare</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('trip')">Trip Planner</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('garage')">My Garage</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('community')">Community</button>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('about')">About</button>
+  <div class="divider" style="margin:6px 0;"></div>
+  <button class="nav-link" style="padding:14px; text-align:left;" onclick="go('login')">Login</button>
+</div>
+
+<main id="mainContent" style="position:relative; z-index:1;">
+
+<!-- ============================================================ HOME ============================================================ -->
+<section id="page-home" class="page active">
+  <div style="min-height:100vh; display:flex; align-items:center; position:relative; padding:120px 24px 60px; overflow:hidden;">
+    <div style="position:absolute; right:-10%; top:10%; width:70%; max-width:800px; opacity:.9; animation:floaty 6s ease-in-out infinite;">
+      <svg viewBox="0 0 800 400" style="width:100%; filter:drop-shadow(0 40px 60px rgba(255,106,0,0.15));">
+        <defs>
+          <linearGradient id="bikeGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#FF8A3D"/><stop offset="100%" stop-color="#FF6A00"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="400" cy="330" rx="320" ry="18" fill="#FF6A00" opacity="0.08"/>
+        <g stroke="url(#bikeGrad)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="180" cy="290" r="70" stroke-opacity="0.9"/>
+          <circle cx="590" cy="290" r="70" stroke-opacity="0.9"/>
+          <circle cx="180" cy="290" r="8" fill="url(#bikeGrad)" stroke="none"/>
+          <circle cx="590" cy="290" r="8" fill="url(#bikeGrad)" stroke="none"/>
+          <path d="M180 290 L340 200 L400 200 L460 290" />
+          <path d="M340 200 L360 130 L420 120" />
+          <path d="M420 120 L470 130 L500 160" />
+          <path d="M400 200 L440 160 L500 160 L590 290" />
+          <path d="M460 290 L500 250 L560 250" />
+          <path d="M310 195 L470 195" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+          <path d="M155 250 Q180 195 240 205" />
+        </g>
+        <g opacity="0.5">
+          <line x1="120" y1="230" x2="60" y2="220" stroke="#FF6A00" stroke-width="2"/>
+          <line x1="120" y1="245" x2="40" y2="245" stroke="#FF6A00" stroke-width="2"/>
+          <line x1="120" y1="260" x2="60" y2="270" stroke="#FF6A00" stroke-width="2"/>
+        </g>
+      </svg>
+    </div>
+    <div style="max-width:640px; position:relative; z-index:2;">
+      <div class="tick-in" style="display:inline-flex; align-items:center; gap:8px; margin-bottom:24px;">
+        <span class="badge-dot" style="background:var(--success); box-shadow:0 0 12px var(--success);"></span>
+        <span class="mono" style="font-size:12px; color:var(--muted); letter-spacing:.05em;">LIVE · 12,406 riders tracking rides right now</span>
+      </div>
+      <h1 class="display tick-in" style="font-size:clamp(2.4rem,5vw,3.6rem); font-weight:800; line-height:1.05; letter-spacing:-.03em; margin:0 0 20px;">
+        Everything Your Bike<br>Needs. <span style="background:linear-gradient(135deg,var(--accent),#FFB27A); -webkit-background-clip:text; background-clip:text; color:transparent;">In One Intelligent Portal.</span>
+      </h1>
+      <p class="tick-in" style="color:var(--muted); font-size:17px; line-height:1.7; max-width:520px; margin-bottom:36px; animation-delay:.1s;">
+        Search bikes, compare motorcycles, manage maintenance, plan rides, track expenses, and monitor your motorcycle like never before.
+      </p>
+      <div class="tick-in glass" style="border-radius:100px; padding:6px; display:flex; align-items:center; gap:8px; max-width:520px; margin-bottom:28px; animation-delay:.15s;">
+        <svg width="18" height="18" style="margin-left:14px; flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="heroSearch" placeholder="Search 'KTM 390 Adventure' or 'touring bikes under ₹3L'" style="background:none; border:none; color:var(--text); flex:1; font-size:14px; padding:12px 4px;">
+        <button class="btn-accent" style="padding:10px 22px; font-size:14px;" onclick="heroSearchGo()">Search</button>
+      </div>
+      <div class="tick-in" style="display:flex; gap:22px; align-items:center; flex-wrap:wrap; animation-delay:.2s;">
+        <button class="btn-accent" onclick="go('explore')">Explore Bikes</button>
+        <button class="btn-ghost" onclick="go('garage')">My Garage</button>
+        <button style="display:flex; align-items:center; gap:8px; background:none; border:none; color:var(--muted); font-size:14px; font-weight:600; padding:10px 4px;" onclick="go('smart')" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--muted)'">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z" fill="currentColor" stroke="none"/></svg> Watch Demo
+        </button>
+      </div>
+      <div class="tick-in" style="display:flex; gap:36px; margin-top:48px; animation-delay:.25s;">
+        <div><div class="display mono" id="statBikes" style="font-size:26px; font-weight:700;">0</div><div style="font-size:12px; color:var(--muted-2);">Bikes catalogued</div></div>
+        <div><div class="display mono" id="statRiders" style="font-size:26px; font-weight:700;">0</div><div style="font-size:12px; color:var(--muted-2);">Active riders</div></div>
+        <div><div class="display mono" id="statKm" style="font-size:26px; font-weight:700;">0</div><div style="font-size:12px; color:var(--muted-2);">Km tracked / mo</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:0 24px 100px; max-width:1180px; margin:0 auto;">
+    <div style="text-align:center; margin-bottom:48px;">
+      <div class="section-label">The Ecosystem</div>
+      <h2 class="display" style="font-size:clamp(1.6rem,3vw,2.2rem); margin:10px 0;">One portal, every stage of ownership</h2>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:20px;">
+      <div class="card" style="padding:28px;" onclick="go('explore')">
+        <div style="width:44px; height:44px; border-radius:12px; background:rgba(255,106,0,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
+        <h3 style="margin:0 0 8px; font-size:17px;">Discover &amp; Compare</h3>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6; margin:0;">Filter 40+ bikes by power, mileage, price, and features, then compare specs side-by-side.</p>
+      </div>
+      <div class="card" style="padding:28px;" onclick="go('garage')">
+        <div style="width:44px; height:44px; border-radius:12px; background:rgba(255,106,0,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M3 12l2-2 5 5L21 4l0 5-11 11-7-7z"/></svg></div>
+        <h3 style="margin:0 0 8px; font-size:17px;">My Garage</h3>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6; margin:0;">Track odometer, health score, insurance, and service history for every bike you own.</p>
+      </div>
+      <div class="card" style="padding:28px;" onclick="go('trip')">
+        <div style="width:44px; height:44px; border-radius:12px; background:rgba(255,106,0,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 2C7 2 4 6 4 10c0 6 8 12 8 12s8-6 8-12c0-4-3-8-8-8z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+        <h3 style="margin:0 0 8px; font-size:17px;">Trip Planner</h3>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6; margin:0;">Plan routes with fuel cost, hotel stops, weather, and road quality baked in.</p>
+      </div>
+      <div class="card" style="padding:28px;" onclick="go('smart')">
+        <div style="width:44px; height:44px; border-radius:12px; background:rgba(255,106,0,0.12); display:flex; align-items:center; justify-content:center; margin-bottom:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
+        <h3 style="margin:0 0 8px; font-size:17px;">Smart Bike</h3>
+        <p style="color:var(--muted); font-size:14px; line-height:1.6; margin:0;">Live telemetry — RPM, lean angle, tyre pressure, and diagnostics from your connected bike.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ EXPLORE BIKES ============================================================ -->
+<section id="page-explore" class="page">
+  <div style="max-width:1280px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="section-label">Catalogue</div>
+    <h1 class="display" style="font-size:clamp(1.8rem,3vw,2.4rem); margin:8px 0 24px;">Explore Bikes</h1>
+
+    <div class="glass" style="border-radius:100px; padding:6px; display:flex; align-items:center; gap:8px; max-width:640px; margin-bottom:20px;">
+      <svg width="18" height="18" style="margin-left:14px; flex-shrink:0;" viewBox="0 0 24 24" fill="none" stroke="#ADB0B8" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input id="exploreSearch" oninput="renderBikeGrid()" placeholder="Search brand, model, or engine cc..." style="background:none; border:none; color:var(--text); flex:1; font-size:14px; padding:12px 4px;">
+    </div>
+
+    <div class="scrollx" style="display:flex; gap:10px; margin-bottom:18px;">
+      <div class="pill active" data-cat="All" onclick="setCategory('All',this)">All</div>
+      <div class="pill" data-cat="Adventure" onclick="setCategory('Adventure',this)">Adventure</div>
+      <div class="pill" data-cat="Sports" onclick="setCategory('Sports',this)">Sports</div>
+      <div class="pill" data-cat="Cruiser" onclick="setCategory('Cruiser',this)">Cruiser</div>
+      <div class="pill" data-cat="Touring" onclick="setCategory('Touring',this)">Touring</div>
+      <div class="pill" data-cat="Electric" onclick="setCategory('Electric',this)">Electric</div>
+      <div class="pill" data-cat="Scooter" onclick="setCategory('Scooter',this)">Scooter</div>
+    </div>
+
+    <div style="display:grid; grid-template-columns:240px 1fr; gap:28px; align-items:start;">
+      <div class="card hide-mobile" style="padding:22px; position:sticky; top:100px;">
+        <h4 style="margin:0 0 16px; font-size:14px;">Filters</h4>
+        <div style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px;"><span>Budget</span><span class="mono" id="budgetVal">₹25L</span></div>
+          <input type="range" min="1" max="25" value="25" id="budgetSlider" oninput="document.getElementById('budgetVal').innerText='₹'+this.value+'L'; renderBikeGrid();" style="width:100%; accent-color:var(--accent);">
+        </div>
+        <div style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px;"><span>Min Mileage (km/l)</span><span class="mono" id="mileVal">0</span></div>
+          <input type="range" min="0" max="40" value="0" id="mileSlider" oninput="document.getElementById('mileVal').innerText=this.value; renderBikeGrid();" style="width:100%; accent-color:var(--accent);">
+        </div>
+        <div style="margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:8px;"><span>Min Power (bhp)</span><span class="mono" id="hpVal">0</span></div>
+          <input type="range" min="0" max="200" value="0" id="hpSlider" oninput="document.getElementById('hpVal').innerText=this.value; renderBikeGrid();" style="width:100%; accent-color:var(--accent);">
+        </div>
+        <div class="divider" style="margin:18px 0;"></div>
+        <div style="display:flex; flex-direction:column; gap:12px; font-size:13px;">
+          <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="fAbs" onchange="renderBikeGrid()" style="accent-color:var(--accent);"> ABS</label>
+          <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="fTc" onchange="renderBikeGrid()" style="accent-color:var(--accent);"> Traction Control</label>
+          <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="fQs" onchange="renderBikeGrid()" style="accent-color:var(--accent);"> Quick Shifter</label>
+          <label style="display:flex; align-items:center; gap:10px;"><input type="checkbox" id="fBt" onchange="renderBikeGrid()" style="accent-color:var(--accent);"> Bluetooth</label>
+        </div>
+        <button class="btn-ghost" style="width:100%; margin-top:20px; font-size:13px; padding:10px;" onclick="resetFilters()">Reset filters</button>
+      </div>
+
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+          <div style="color:var(--muted); font-size:13px;" id="resultCount">— results</div>
+          <select id="sortSelect" onchange="renderBikeGrid()" style="background:var(--card); color:var(--text); border:1px solid var(--border-hi); border-radius:10px; padding:8px 12px; font-size:13px;">
+            <option value="popular">Sort: Popular</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="mileage">Best Mileage</option>
+            <option value="power">Most Power</option>
+          </select>
+        </div>
+        <div id="bikeGrid" style="display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:20px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BIKE DETAILS ============================================================ -->
+<section id="page-details" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;" id="detailsRoot"></div>
+</section>
+
+<!-- ============================================================ COMPARE ============================================================ -->
+<section id="page-compare" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="section-label">Side by side</div>
+    <h1 class="display" style="font-size:clamp(1.8rem,3vw,2.4rem); margin:8px 0 8px;">Compare Motorcycles</h1>
+    <p style="color:var(--muted); margin:0 0 28px;">Pick 2–4 bikes. We'll highlight who wins each spec.</p>
+    <div id="compareSlots" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:30px;"></div>
+    <div id="compareOutput"></div>
+  </div>
+</section>
+
+<!-- ============================================================ LOGIN ============================================================ -->
+<section id="page-login" class="page">
+  <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:110px 24px 60px;">
+    <div class="card glass" style="padding:44px; width:100%; max-width:420px;">
+      <div style="text-align:center; margin-bottom:28px;">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="margin-bottom:10px;"><circle cx="12" cy="12" r="11" stroke="#FF6A00" stroke-width="1.6"/><path d="M6 15.5 L9.5 9 L13 9 L11.5 12 L15.5 12 L18 15.5" stroke="#FF6A00" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h2 class="display" style="margin:0; font-size:22px;" id="authTitle">Welcome back, rider</h2>
+        <p style="color:var(--muted); font-size:13px; margin:6px 0 0;" id="authSub">Log in to access My Garage</p>
+      </div>
+      <button class="btn-ghost" style="width:100%; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:14px;" onclick="doLogin()">
+        <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#FFF" d="M21.35 11.1h-9.17v2.92h5.28c-.23 1.4-1.68 4.1-5.28 4.1-3.18 0-5.78-2.63-5.78-5.87s2.6-5.87 5.78-5.87c1.81 0 3.03.77 3.72 1.44l2.54-2.45C16.9 3.79 14.7 2.8 12.18 2.8 6.99 2.8 2.8 6.99 2.8 12.18s4.19 9.38 9.38 9.38c5.41 0 9-3.8 9-9.15 0-.62-.07-1.09-.15-1.31z"/></svg>
+        Continue with Google
+      </button>
+      <div style="display:flex; align-items:center; gap:10px; margin:18px 0; color:var(--muted-2); font-size:12px;">
+        <div class="divider" style="flex:1;"></div> or <div class="divider" style="flex:1;"></div>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:12px;">
+        <input placeholder="Email address" style="background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:12px; padding:13px 16px; color:var(--text); font-size:14px;">
+        <input type="password" placeholder="Password" style="background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:12px; padding:13px 16px; color:var(--text); font-size:14px;">
+        <div style="text-align:right;"><a style="font-size:12px; color:var(--muted);" href="#">Forgot password?</a></div>
+        <button class="btn-accent" style="width:100%;" onclick="doLogin()" id="authAction">Log in</button>
+      </div>
+      <p style="text-align:center; font-size:13px; color:var(--muted); margin-top:20px;">
+        <span id="authToggleText">New to MotoVault?</span> <a style="color:var(--accent); font-weight:600;" onclick="toggleAuthMode()">Sign up</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MY GARAGE HUB (Garage / Dashboard / Maintenance / Expenses / History unified — was 5 disconnected pages) ============================================================ -->
+<section id="page-garage" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;">
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+      <div>
+        <div class="section-label">Personal Dashboard</div>
+        <h1 class="display" style="font-size:var(--fs-h2); margin:8px 0 0;">My Garage</h1>
+      </div>
+      <button class="btn-accent" style="font-size:13px; padding:11px 20px;" onclick="addGarageBike()">+ Add Bike</button>
+    </div>
+
+    <div class="hub-tabs" role="tablist" aria-label="Garage sections">
+      <button class="hub-tab active" role="tab" aria-selected="true" data-tab="overview" onclick="openGarage('overview')">Overview</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-tab="dashboard" onclick="openGarage('dashboard')">Dashboard</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-tab="maintenance" onclick="openGarage('maintenance')">Maintenance</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-tab="expenses" onclick="openGarage('expenses')">Expenses</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-tab="history" onclick="openGarage('history')">Ride History</button>
+    </div>
+
+    <div id="garageHubContent"></div>
+  </div>
+</section>
+
+<!-- ============================================================ TRIP PLANNER ============================================================ -->
+<section id="page-trip" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="section-label">Route Intelligence</div>
+    <h1 class="display" style="font-size:clamp(1.8rem,3vw,2.4rem); margin:8px 0 28px;">Trip Planner</h1>
+    <div style="display:grid; grid-template-columns:360px 1fr; gap:24px; align-items:start;">
+      <div class="card" style="padding:24px;">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <div>
+            <label style="font-size:12px; color:var(--muted);">Start</label>
+            <input id="tripStart" value="Delhi" style="width:100%; margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:10px; padding:11px 14px; color:var(--text); font-size:14px;">
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--muted);">Destination</label>
+            <input id="tripEnd" value="Manali" style="width:100%; margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:10px; padding:11px 14px; color:var(--text); font-size:14px;">
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--muted);">Stops (optional)</label>
+            <input id="tripStops" placeholder="Chandigarh, Mandi" style="width:100%; margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:10px; padding:11px 14px; color:var(--text); font-size:14px;">
+          </div>
+          <div>
+            <label style="font-size:12px; color:var(--muted);">Bike</label>
+            <select id="tripBike" style="width:100%; margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid var(--border-hi); border-radius:10px; padding:11px 14px; color:var(--text); font-size:14px;"></select>
+          </div>
+          <button class="btn-accent" style="width:100%; margin-top:6px;" onclick="planTrip()">Plan Route</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="height:280px; border-radius:20px; position:relative; overflow:hidden; margin-bottom:20px; background:radial-gradient(circle at 30% 30%, #1a2a1e, #101112 60%);">
+          <svg width="100%" height="100%" viewBox="0 0 600 280" preserveAspectRatio="none" style="position:absolute; inset:0;">
+            <defs><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="rgba(255,255,255,0.05)"/></pattern></defs>
+            <rect width="600" height="280" fill="url(#grid)"/>
+            <path id="routePath" d="M60 220 Q 200 60 340 140 T 540 60" stroke="var(--accent)" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+            <circle cx="60" cy="220" r="7" fill="#3ECF8E"/>
+            <circle cx="540" cy="60" r="7" fill="var(--accent)"/>
+          </svg>
+          <div style="position:absolute; bottom:14px; left:14px; font-size:12px; color:var(--muted);" class="mono">Map preview · route rendered on plan</div>
+        </div>
+        <div id="tripOutput"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SMART BIKE ============================================================ -->
+<section id="page-smart" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:8px;">
+      <div>
+        <div class="section-label">IoT Console</div>
+        <h1 class="display" style="font-size:clamp(1.8rem,3vw,2.4rem); margin:8px 0 0;">Smart Bike</h1>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;" class="glass" style="border-radius:100px; padding:8px 16px;">
+        <span class="badge-dot" style="background:var(--success); box-shadow:0 0 10px var(--success); animation:pulseGlow 1.6s infinite;"></span>
+        <span class="mono" style="font-size:12px;">Connected · KTM 390 Adventure</span>
+      </div>
+    </div>
+    <p style="color:var(--muted); margin:8px 0 28px;">Live telemetry streaming from your bike's onboard unit.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:20px;">
+      <div class="card" style="padding:20px; text-align:center;" id="gaugeRPM"></div>
+      <div class="card" style="padding:20px; text-align:center;" id="gaugeSpeed"></div>
+      <div class="card" style="padding:20px; text-align:center;" id="gaugeTemp"></div>
+      <div class="card" style="padding:20px; text-align:center;" id="gaugeFuel"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:18px; margin-bottom:24px;">
+      <div class="card" style="padding:18px;"><div style="font-size:12px; color:var(--muted);">Battery Voltage</div><div class="mono" style="font-size:20px; font-weight:700; margin-top:4px;" id="valBattery">12.6 V</div></div>
+      <div class="card" style="padding:18px;"><div style="font-size:12px; color:var(--muted);">Tyre Pressure F/R</div><div class="mono" style="font-size:20px; font-weight:700; margin-top:4px;" id="valTyre">29 / 32 psi</div></div>
+      <div class="card" style="padding:18px;"><div style="font-size:12px; color:var(--muted);">Lean Angle</div><div class="mono" style="font-size:20px; font-weight:700; margin-top:4px;" id="valLean">4°</div></div>
+      <div class="card" style="padding:18px;"><div style="font-size:12px; color:var(--muted);">Engine Health</div><div class="mono" style="font-size:20px; font-weight:700; margin-top:4px; color:var(--success);">Good</div></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
+      <div class="card" style="padding:22px;">
+        <h4 style="margin:0 0 14px; font-size:14px;">GPS Position</h4>
+        <div style="height:160px; border-radius:14px; background:radial-gradient(circle at 60% 40%,#1a2a1e,#101112 70%); display:flex; align-items:center; justify-content:center; position:relative;">
+          <span class="badge-dot" style="background:var(--accent); width:12px; height:12px; box-shadow:0 0 16px var(--accent); animation:pulseGlow 1.4s infinite;"></span>
+          <span style="position:absolute; bottom:10px; left:14px; font-size:11px; color:var(--muted);" class="mono">28.6139° N, 77.2090° E</span>
+        </div>
+      </div>
+      <div class="card" style="padding:22px;">
+        <h4 style="margin:0 0 14px; font-size:14px;">Diagnostics &amp; Alerts</h4>
+        <div style="display:flex; flex-direction:column; gap:10px; font-size:13px;">
+          <div style="display:flex; align-items:center; gap:8px; color:var(--success);">✓ No fault codes detected</div>
+          <div style="display:flex; align-items:center; gap:8px; color:var(--muted);">ⓘ Next diagnostic scan in 3 days</div>
+          <div style="display:flex; align-items:center; gap:8px; color:var(--warning);">⚠ Rear tyre pressure trending low</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ COMMUNITY ============================================================ -->
+<section id="page-community" class="page">
+  <div style="max-width:1100px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="section-label">Riders Community</div>
+    <h1 class="display" style="font-size:clamp(1.8rem,3vw,2.4rem); margin:8px 0 24px;">Community</h1>
+    <div class="scrollx" style="display:flex; gap:10px; margin-bottom:22px;">
+      <button class="pill active" onclick="setCommunityFilter('All', this)">All Posts</button><button class="pill" onclick="setCommunityFilter('Ride Story', this)">Ride Stories</button><button class="pill" onclick="setCommunityFilter('Travel Blog', this)">Travel Blogs</button><button class="pill" onclick="setCommunityFilter('Bike Build', this)">Bike Builds</button><button class="pill" onclick="setCommunityFilter('Question', this)">Questions</button><button class="pill" onclick="setCommunityFilter('Event', this)">Events</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px;" id="communityGrid"></div>
+  </div>
+</section>
+
+<!-- ============================================================ PROFILE ============================================================ -->
+<section id="page-profile" class="page">
+  <div style="max-width:1000px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="card glass" style="padding:32px; display:flex; gap:24px; align-items:center; flex-wrap:wrap; margin-bottom:24px;">
+      <div style="width:84px; height:84px; border-radius:50%; background:linear-gradient(135deg,var(--accent),#FF8A3D); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:28px; color:#0B0B0B;">RS</div>
+      <div style="flex:1; min-width:200px;">
+        <h2 class="display" style="margin:0 0 4px;">Rohan Sharma</h2>
+        <div style="color:var(--muted); font-size:13px;">Touring enthusiast · Member since 2022 · Delhi, India</div>
+      </div>
+      <button class="btn-ghost" style="font-size:13px;" onclick="alertAction('Settings')">Settings</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:24px;">
+      <div class="card" style="padding:18px; text-align:center;"><div class="mono display" style="font-size:24px; font-weight:700;">14,820</div><div style="font-size:12px; color:var(--muted);">Total km</div></div>
+      <div class="card" style="padding:18px; text-align:center;"><div class="mono display" style="font-size:24px; font-weight:700;">7</div><div style="font-size:12px; color:var(--muted);">Countries visited</div></div>
+      <div class="card" style="padding:18px; text-align:center;"><div class="mono display" style="font-size:24px; font-weight:700;">23</div><div style="font-size:12px; color:var(--muted);">Trips logged</div></div>
+      <div class="card" style="padding:18px; text-align:center;"><div class="mono display" style="font-size:24px; font-weight:700;">12</div><div style="font-size:12px; color:var(--muted);">Badges earned</div></div>
+    </div>
+    <h4 style="margin:0 0 14px;">Achievements</h4>
+    <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:24px;">
+      <div class="card" style="padding:16px 20px; text-align:center; min-width:110px;">🏔️<div style="font-size:12px; margin-top:6px; color:var(--muted);">Himalayan Rider</div></div>
+      <div class="card" style="padding:16px 20px; text-align:center; min-width:110px;">🔥<div style="font-size:12px; margin-top:6px; color:var(--muted);">5,000km Club</div></div>
+      <div class="card" style="padding:16px 20px; text-align:center; min-width:110px;">🌙<div style="font-size:12px; margin-top:6px; color:var(--muted);">Night Owl</div></div>
+      <div class="card" style="padding:16px 20px; text-align:center; min-width:110px;">🗺️<div style="font-size:12px; margin-top:6px; color:var(--muted);">Explorer</div></div>
+    </div>
+    <h4 style="margin:0 0 14px;">Favorite Routes</h4>
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:14px; color:var(--muted);">
+      <div class="card" style="padding:14px 18px; display:flex; justify-content:space-between;"><span>Delhi → Manali → Leh</span><span class="mono">1,050 km</span></div>
+      <div class="card" style="padding:14px 18px; display:flex; justify-content:space-between;"><span>Mumbai → Goa Coastal</span><span class="mono">590 km</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ABOUT ============================================================ -->
+<section id="page-about" class="page">
+  <div style="max-width:800px; margin:0 auto; padding:130px 24px 90px; text-align:center;">
+    <div class="section-label">About</div>
+    <h1 class="display" style="font-size:clamp(1.8rem,3.4vw,2.6rem); margin:10px 0 20px;">Built by riders, for riders.</h1>
+    <p style="color:var(--muted); font-size:16px; line-height:1.8;">MotoVault brings together bike discovery, ownership tracking, trip planning, and live telemetry into a single, intelligent dashboard — so you spend less time managing your motorcycle and more time riding it.</p>
+    <div style="display:flex; justify-content:center; gap:14px; margin-top:28px;">
+      <button class="btn-accent" onclick="go('explore')">Explore Bikes</button>
+      <button class="btn-ghost" onclick="go('garage')">My Garage</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ADMIN PANEL ============================================================ -->
+<section id="page-admin" class="page">
+  <div style="max-width:1180px; margin:0 auto; padding:110px 24px 80px;">
+    <div class="crumb"><button onclick="go('home')">Home</button> / <span>Admin</span></div>
+    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom:24px;">
+      <div>
+        <div class="section-label">Staff Only</div>
+        <h1 class="display" style="font-size:var(--fs-h2); margin:8px 0 0;">Admin Panel</h1>
+      </div>
+      <div class="glass" style="border-radius:100px; padding:8px 16px; display:flex; align-items:center; gap:8px;">
+        <span class="badge-dot" style="background:var(--success);"></span>
+        <span class="mono" style="font-size:12px;">Signed in as Admin · Rohan Sharma</span>
+      </div>
+    </div>
+    <div class="hub-tabs" role="tablist" aria-label="Admin sections">
+      <button class="hub-tab active" role="tab" aria-selected="true" data-atab="bikes" onclick="openAdmin('bikes')">Bikes</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="users" onclick="openAdmin('users')">Users</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="brands" onclick="openAdmin('brands')">Brands</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="reviews" onclick="openAdmin('reviews')">Reviews</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="community" onclick="openAdmin('community')">Community</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="service" onclick="openAdmin('service')">Service DB</button>
+      <button class="hub-tab" role="tab" aria-selected="false" data-atab="analytics" onclick="openAdmin('analytics')">Analytics</button>
+    </div>
+    <div id="adminContent"></div>
+  </div>
+</section>
+
+</main>
+
+<footer style="position:relative; z-index:1; border-top:1px solid var(--border); padding:36px 24px; text-align:center; color:var(--muted-2); font-size:12px;">
+  MotoVault — a prototype concept. Made with an intelligent, dark-mode-first design language. · <button onclick="go('admin')" style="background:none; border:none; color:var(--muted-2); text-decoration:underline; cursor:pointer; font-size:12px;">Admin Panel</button>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>

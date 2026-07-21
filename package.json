@@ -1,0 +1,12 @@
+{
+  "name": "motovault",
+  "version": "1.0.0",
+  "description": "MotoVault — motorcycle ownership, maintenance, trip planning & smart-bike prototype",
+  "private": true,
+  "scripts": {
+    "start": "npx serve . -l 5500",
+    "dev": "npx live-server --port=5500"
+  },
+  "keywords": ["prototype", "motorcycle", "dashboard"],
+  "license": "UNLICENSED"
+}
