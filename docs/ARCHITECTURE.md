@@ -38,7 +38,7 @@ single pass.
 | Structure | Plain HTML5 | `index.html` |
 | Styling | Plain CSS (CSS custom properties / variables), no Tailwind, no preprocessor | `css/styles.css`, linked from `index.html` |
 | Logic | Vanilla JavaScript (ES6+), no framework (no React/Vue) | `js/app.js`, linked from `index.html` |
-| Charts | **Chart.js v4.4.4** | CDN: `cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js` |
+| Charts | **Chart.js v4.4.4** | CDN: `cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js` |
 | Fonts | **Poppins** (headings), **Inter** (body), **JetBrains Mono** (data/odometer/gauges) | Google Fonts CDN |
 | Icons | Hand-written inline SVG (no icon library) | inline |
 | Bike imagery | Hand-drawn inline SVG line-art (tinted per category color) — deliberately **not** photos, so nothing depends on external image hosting or stock-photo licensing | inline |

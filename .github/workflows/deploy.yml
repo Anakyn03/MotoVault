@@ -1,34 +1,39 @@
-name: Deploy to GitHub Pages
+# MotoVault deployment workflow (placeholder)
+#
+# This file is intentionally a documented placeholder rather than an
+# enabled deployment. The app is static (index.html + css/ + js/), so any
+# static host works; the hard part is that the repository has to exist
+# first.
+#
+# Precondition (must be true before any deploy command is trusted):
+#   - motovault/ is its own Git repository with real commits.
+#   - The repository is pushed to a hosting provider (e.g. GitHub).
+#   - A Pages source (GitHub Pages) or equivalent static-host setting is
+#     enabled on that repository, pointing at the right branch/folder.
+#   - The deploy artifact layout matches the real file tree (index.html,
+#     css/, js/, docs/ as static assets; test/ NOT deployed).
+#
+# Until those are true, this workflow does not represent an actual
+# deployment and should not be enabled. See docs/DEPLOYMENT.md for the
+# full reasoning and the host candidates.
+
+name: Deploy MotoVault (placeholder)
 
 on:
   push:
-    branches: ["main"]
+    branches: [ main ]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
+# This job is a documented no-op placeholder. Replace it with a real
+# publish step (e.g. GitHub Pages, Cloudflare Pages, Netlify, S3) once
+# the repository and hosting source are real and the artifact layout has
+# been verified against the actual file tree.
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  placeholder:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "."
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
+      - run: |
+          echo "MotoVault deploy placeholder."
+          echo "The repository must be real (real commits, pushed, Pages/source enabled)"
+          echo "before this workflow can do anything. See docs/DEPLOYMENT.md."
+          exit 0

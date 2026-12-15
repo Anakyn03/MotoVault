@@ -1,12 +1,10 @@
 {
   "name": "motovault",
-  "version": "1.0.0",
-  "description": "MotoVault — motorcycle ownership, maintenance, trip planning & smart-bike prototype",
-  "private": true,
+  "version": "0.1.0",
+  "description": "MotoVault — motorcycle ownership portal (prototype). Single-page app: explore a curated bike catalogue, compare bikes, manage a garage, plan routes, and watch a demo telemetry console.",
+  "type": "module",
   "scripts": {
-    "start": "npx serve . -l 5500",
-    "dev": "npx live-server --port=5500"
-  },
-  "keywords": ["prototype", "motorcycle", "dashboard"],
-  "license": "UNLICENSED"
+    "test": "node test/lib-test.js",
+    "validate-dataset": "node -e \"import('./js/data/bikes.js').then(()=>console.log('dataset OK')).catch(e=>{console.error(e);process.exit(1)})\""
+  }
 }
