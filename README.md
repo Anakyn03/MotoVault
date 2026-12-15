@@ -1,6 +1,6 @@
 # MotoVault
 
-A motorcycle ownership portal: explore a curated specification catalogue, compare bikes side-by-side, manage a personal garage, plan routes, and watch a demo telemetry console. Built as a single-page app (vanilla JS, Chart.js, hand-rolled CSS) so it runs directly from disk or any static host.
+A motorcycle ownership portal: explore a curated specification catalogue, compare bikes side-by-side, manage a personal garage, plan routes, and watch a demo telemetry console. Built as a React single-page app (Vite, Chart.js) over a provenance-tracked dataset and a tested pure-logic layer.
 
 It is a **prototype**. Some flows are deliberately simulated, and those simulations are labelled as such inside the app and in this document. Treat the catalogue specifications as indicative snapshots, not authoritative quotations.
 
@@ -8,50 +8,75 @@ It is a **prototype**. Some flows are deliberately simulated, and those simulati
 
 | Feature | State |
 |---|---|
-| Bike catalogue (Explore) | Curated specs + filters; every row carries a source URL and an observation date |
-| Bike details | 11 tabbed spec sections, power/torque/ownership charts |
-| Compare | 2–4 bikes, per-spec leader highlighting, radar + bar charts |
-| My Garage hub | One unified hub (overview/dashboard/maintenance/expenses/ride history) with sample data |
-| Trip Planner | Known-route table + deterministic fallback for unrecognised city pairs; checklist by climate |
-| Smart Bike | **Demo mode** with a visible simulated badge and a "what real telemetry needs" panel |
-| Community | Static sample posts by category filter |
-| Profile | Static sample rider profile |
-| Auth | Client-only demo login (no backend yet) — see "Status" below |
-
-## Honest status of the bigger ideas
-
-- **No live backend yet.** Auth, garage persistence, and community posts are in-app demos. Signing in grants access to the garage demo; it does not create an account, contact a server, or store anything outside this browser. When a backend exists, the login flow is the first thing that must change.
-- **Catalogue specs are compiled from manufacturer pages, not scraped.** Numeric facts (displacement, power, torque, weight, seat height, tank, range) are recorded with a source URL and an observation date. Prose, photos, and tables were not copied. Prices are stored as dated, located observations in an append-only table because the same variant is frequently listed at slightly different prices on different official pages (for example the same Hero Xtreme variant at ₹91,100 in one city and ₹91,000 in another). A price is an observation, not a fixed attribute.
-- **Legal basis is thin but sound for the approach taken.** Factual specification numbers are generally not copyrightable as facts (see the US Copyright Office position on facts and data; India's Copyright Act treats "original literary work" as the protectable item, with originality in a compilation being the live question after *Eastern Book Company v. Union of India*). The EU has a separate *sui generis* database right that can protect substantial investment in obtaining/verifying/arranging data regardless of copyright, for a 15-year term — relevant only if you redistribute a substantial extracted subset of someone else's database. The practical rule for this project: record your own normalised facts with a source URL, use CC0/public-domain sources (Wikidata) for supplementary facts where helpful, and never copy prose, tables, or images. Manufacturer terms of use still apply to the pages you read; this repo does not host those pages, it cites them.
-- **Prices change.** Every seeded price is labelled with the city/state and the date it was observed. Do not treat any displayed price as current without checking the source URL.
+| Bike catalogue (Explore) | 39 provenance rows, filters + sort via `queryBikes`; every row carries source URLs |
+| Bike details | 11 tabs, "not published" for missing fields, 5-year cost-of-ownership estimate, source links |
+| Compare | 2–4 bikes, per-spec leaders, bar + radar charts, factor-based winner summary |
+| My Garage hub | Overview / Dashboard / Maintenance / Expenses / Ride History backed by `localStorage` |
+| Trip Planner | Known-route table + deterministic fallback for unknown city pairs; packing checklist |
+| Smart Bike | **Demo mode** with simulated telemetry; pauses for reduced-motion users |
+| Community | Sample posts by category; moderated from Admin |
+| Profile | Sample rider profile |
+| Auth | Client-only demo login (no backend) |
+| Admin | Read-only catalogue table + demo user/review/community/service moderation |
 
 ## Run it
 
-No build step, no dependencies to install.
+Node 20.19+ (or 22+) is required.
 
 ```bash
-# from the motovault/ directory
-open index.html        # macOS
-# or: start index.html   # Windows
-# or: xdg-open index.html # Linux
+cd motovault
+npm install
+npm run dev        # http://127.0.0.1:5173/MotoVault/
 ```
 
-Or serve it (recommended, so file URLs and Chart.js play nicely):
+Other commands:
 
 ```bash
-npx --yes http-server . -p 8080
-# then open http://localhost:8080
+npm test           # 77 lib tests + 100 store tests (plain Node, no browser)
+npm run build      # production build into dist/
+npm run preview    # serve dist/ locally
 ```
 
-Chart.js is loaded from CDN in `index.html`. The app otherwise has zero runtime dependencies.
+## Tech stack
+
+- **React 19 + Vite 8** — components in `src/`, lazy-loaded secondary pages.
+- **Chart.js 4** — bundled from npm, registered per chart type in `src/components/ChartCanvas.jsx`.
+- **Plain CSS** — design tokens (`:root`) and component classes in `src/styles.css`; no CSS framework.
+- **Pure logic layer** — `js/lib/*.js` (format, filters, compare, trip, tco, store) has no DOM or React and is tested by `test/`.
+- **Dataset** — `js/data/bikes.js` holds the 39 `BIKE_ROWS`; the UI never copies or invents fields.
+
+## Project layout
+
+```
+index.html            Vite entry (title, fonts, favicon, #root)
+vite.config.js        React plugin, base '/MotoVault/', publicDir 'static'
+src/
+  main.jsx            React root
+  App.jsx             routing shell, shared state, lazy pages, toast, login guard
+  styles.css          tokens + all component styles
+  context/            AppContext
+  hooks/              useHashRoute, useGarage, useTelemetry, useCountUp
+  components/         Nav, Footer, BikeArt, BikeCard, ChartCanvas, Modal, Ambient, Icons
+  pages/              Home, Explore, Details, Compare, Login, Garage (+ garage/*), Trip,
+                      SmartBike, Community, Profile, About, Admin
+  data/demo.js        sample community posts, users, reviews, service centers
+  utils/              display.js (labels/colours), charts.js (shared chart options)
+js/
+  data/bikes.js       catalogue rows with provenance
+  lib/                pure modules + public index.js surface
+test/                 Node test suites for lib and store
+docs/                 architecture, dataset, deployment, roadmap, services
+```
+
+Routing uses hash URLs (`#/explore`, `#/details/101`, `#/garage`), so links are shareable and the Back button works. `#/garage` requires the demo login.
 
 ## Dataset model
 
-The catalogue lives in `js/data/bikes.js` as a list of `BIKE_ROWS`. Each row is a flat object with a stable `id`, normalised numeric fields where the manufacturer publishes them, and a `provenance` block:
+The catalogue lives in `js/data/bikes.js` as a list of `BIKE_ROWS`. Each row is a flat object with a stable `id`, normalised numeric fields where the manufacturer publishes them, and provenance:
 
 ```js
 {
-  id: 1,
+  id: 101,
   brand: 'Royal Enfield',
   name: 'Classic 350',
   variant: 'Medallion Bronze',
@@ -76,37 +101,43 @@ The catalogue lives in `js/data/bikes.js` as a list of `BIKE_ROWS`. Each row is 
 }
 ```
 
-Fields the manufacturer did not publish on the page read are set to `null`, never guessed. `price` is always an object, never a number, even when there is only one observation so far.
+Fields the manufacturer did not publish on the page read are set to `null`, never guessed. `price` is always an object (or `null` with a `price_note`), never a number. The dataset is self-validating at load time: it logs a loud warning if a row lacks brand, name, category, sources, or price/note.
 
-The catalogue is validated by `js/data/validate.js` at load time: every row must have `brand`, `name`, `category`, `source_urls` (non-empty), and at least one of (`price`) or an explicit note that the price was not published. Rows that fail validation throw during development so a bad import cannot silently ship.
+The dataset does **not** contain ratings, colours, power/torque curves, ownership series, or reviews. The UI shows "not published" or an empty state instead of inventing values.
 
-To add a bike, add a row to `BIKE_ROWS` with its source URLs and run the validator (or just reload; the load-time check will throw in dev). Do not edit prose or copy tables from manufacturer pages.
+## Honest status of the bigger ideas
+
+- **No live backend yet.** Auth, community posts, and admin tools are in-app demos. Signing in grants access to the garage demo; it does not create an account or contact a server. Garage data is saved only in this browser (`localStorage`, key `motovault.garage.v1`) and can be exported/imported as JSON.
+- **Catalogue specs are compiled from manufacturer pages, not scraped.** Numeric facts are recorded with a source URL and an observation date. Prose, photos, and tables are not copied. Prices are dated, located observations: a price is an observation, not a fixed attribute.
+- **Prices change.** Every seeded price shows the city/state and the date it was observed. Do not treat any displayed price as current without checking the source link.
+- **Sample content is labelled.** Hero rider/km stats, the seeded garage history, community posts, profile, admin users, and Smart Bike gauges are demo data and say so in the UI.
+- **Legal basis for the dataset approach.** Factual specification numbers are generally not copyrightable as facts; this project records normalised facts with a source URL and does not copy prose, tables, or images. Manufacturer terms of use still apply to the pages you read; this repo cites rather than re-publishes them.
 
 ## Architecture
 
-The routing model and design system are documented in `docs/ARCHITECTURE.md`. The short version: there is no URL router; pages are `<section>` elements toggled by a CSS class, and `app.js` is a single module of pure-ish functions plus a thin rendering layer.
+See `docs/ARCHITECTURE.md` for the full layer map, state model, design tokens, and accessibility rules. The short version: pure logic and data in `js/`, React UI in `src/`, shared state in `AppContext`, garage writes through `js/lib/store.js`, and lazy-loaded hash-routed pages.
 
 ## Deployment
 
-The app is static. Any static host works: GitHub Pages, Cloudflare Pages, Netlify, Vercel static, or a simple S3/CloudFront bucket. There is no server process to run.
-
-The existing `.github/workflows/deploy.yml` was written against an assumption that was never reconciled with the repo shape. **Before enabling any deployment, make the repository real** — `motovault/` must be its own repository with real commits, not a nested gitlink inside another empty repository. Until that is true, there is nothing to deploy. See `docs/DEPLOYMENT.md` for the current thinking on GitHub Pages vs Cloudflare Pages vs S3, and the exact gaps that block deployment today.
+`.github/workflows/deploy.yml` builds `dist/` with Vite, runs the tests, and deploys to GitHub Pages. In the repository settings set **Pages → Source** to **GitHub Actions** once. The Vite `base` is `/MotoVault/`, matching the repo name. See `docs/DEPLOYMENT.md` for details and other static hosts.
 
 ## Limitations (known, intentional)
 
-- Routing is in-page only; there are no real URLs for sharing a bike or a compare set.
-- Compare winner logic is intentionally simple and is labelled as such; it is not a recommendation engine.
-- Trip distances for unrecognised city pairs are deterministic estimates, not measured routes, and are labelled as estimates inside the planner output.
-- Smart Bike is a demo; the gauges are simulated and the page explains what real telemetry would require.
-- Admin is present as a prototype tool and is not a production admin surface.
+- Auth is a demo boolean; there is no real account system.
+- Compare winner logic is a factor-by-factor summary, not a recommendation engine.
+- Trip distances for unrecognised city pairs are deterministic estimates, not measured routes, and are labelled in the output.
+- Smart Bike is a demo; the page lists what real telemetry would require.
+- Admin catalogue is read-only in the UI — edit `js/data/bikes.js` and commit.
+- The catalogue's 4 "unverified" rows are placeholders with no published specs; they display "not published".
 
 ## Contributing / extending
 
-1. Read `docs/ARCHITECTURE.md` before editing — especially the section on how navigation works and the data model.
+1. Read `docs/ARCHITECTURE.md` before editing.
 2. Add catalogue rows to `js/data/bikes.js` with provenance; do not add a row without source URLs.
-3. Keep presentation out of `js/data/` and `js/lib/`; those modules are pure data and pure functions.
-4. Prefer CSS classes over inline `style` attributes — the prototype still carries a lot of inline style, and removing it is a standing cleanup task.
-5. Any new interactive control must be a real button/input, not a `<div>` with an `onclick`.
+3. Keep presentation out of `js/data/` and `js/lib/`; those modules stay pure and tested.
+4. Put static styles in `src/styles.css`; keep inline `style` only for data-driven values.
+5. Any new interactive control must be a real button/link, not a clickable `<div>`.
+6. Run `npm test` and `npm run build` before committing.
 
 ## License
 

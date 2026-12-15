@@ -420,11 +420,6 @@ const BIKE_ROWS = [
   }
 })();
 
-// ESM named export (primary). The legacy CJS assignment is kept only
-// so any old CJS require() continues to work; under "type":"module"
-// the real named export below is what import {BIKE_ROWS} sees.
+// ESM named export. The package is "type": "module", so this is the
+// single supported way to import the catalogue.
 export {BIKE_ROWS};
-
-if (typeof module !== 'undefined' && module.exports && !module.exports.default) {
-  module.exports = {BIKE_ROWS};
-}

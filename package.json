@@ -1,10 +1,23 @@
 {
   "name": "motovault",
-  "version": "0.1.0",
-  "description": "MotoVault — motorcycle ownership portal (prototype). Single-page app: explore a curated bike catalogue, compare bikes, manage a garage, plan routes, and watch a demo telemetry console.",
+  "version": "0.2.0",
+  "description": "MotoVault — motorcycle ownership portal. React single-page app over a curated, provenance-tracked bike catalogue.",
   "type": "module",
+  "private": true,
   "scripts": {
-    "test": "node test/lib-test.js",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node test/lib-test.js && node test/store-test.js",
     "validate-dataset": "node -e \"import('./js/data/bikes.js').then(()=>console.log('dataset OK')).catch(e=>{console.error(e);process.exit(1)})\""
+  },
+  "dependencies": {
+    "chart.js": "^4.6.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.3"
   }
 }

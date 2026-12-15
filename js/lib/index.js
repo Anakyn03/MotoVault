@@ -5,7 +5,7 @@
    (no DOM, no app state, no side effects).
    ============================================================ */
 
-export {BIKE_ROWS} from './data/bikes.js';
+export {BIKE_ROWS} from '../data/bikes.js';
 export * from './format.js';
 export * from './filters.js';
 export * from './compare.js';

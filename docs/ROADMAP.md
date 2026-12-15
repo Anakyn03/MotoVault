@@ -1,5 +1,10 @@
 # MotoVault — build roadmap
 
+> **Update (React conversion):** the render layer now lives in `src/` as a Vite + React
+> app, and `index.html`, `css/styles.css`, and `js/app.js` were replaced. Steps 2–6 and 11
+> below refer to the old `js/app.js` prototype and are kept as history. Steps 0–1, 7–10,
+> and 12 are still useful checks. See `docs/ARCHITECTURE.md` for the current structure.
+
 This is the step-by-step plan for the remaining work. Each step is small enough to
 finish in one sitting. Each step tells you what to build, what you will learn, and how to
 prove it worked.
